@@ -1,0 +1,17 @@
+# Deployment dependencies
+-r requirements.txt
+
+# Serving
+fastapi>=0.110.0
+uvicorn>=0.29.0
+gradio>=4.30.0
+
+# Model serving (pick one)
+# vLLM - fastest, needs GPU (commented out due to install issues)
+# vllm>=0.4.0
+# Use llama-cpp-python for GGUF instead (works on CPU/GPU)
+llama-cpp-python>=0.2.0
+
+# Hugging Face Hub
+huggingface_hub>=0.22.0
+hf_transfer>=0.1.0

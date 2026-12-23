@@ -1,0 +1,86 @@
+# Fine-tuning Configuration for Pandas → Polars Code Translation
+# Model: Qwen2.5-Coder-1.5B-Instruct
+# Method: QLoRA (4-bit) via Unsloth
+
+model:
+  name: "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+  max_seq_length: 2048
+  load_in_4bit: false  # Native bf16 LoRA fits easily in 8GB VRAM for 1.5B models on Windows/Blackwell
+  dtype: "bfloat16"  # auto-detect (bfloat16 on Ampere+, float16 otherwise)
+  trust_remote_code: true
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  bias: "none"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  use_gradient_checkpointing: true
+  random_state: 42
+
+training:
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  num_train_epochs: 3
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  optim: "adamw_torch_fused"
+  max_grad_norm: 1.0
+
+  # Logging & Checkpointing
+  logging_steps: 10
+  save_steps: 100
+  eval_steps: 100
+  eval_strategy: "steps"
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+
+  output_dir: "./outputs/lora_adapter"
+  report_to: ["none"]  # Set to ["wandb", "mlflow"] if tracking packages are installed & configured
+
+  # Performance
+  dataloader_num_workers: 0  # Safer on Windows (avoids multiprocessing pickling overhead)
+  dataloader_pin_memory: true
+  remove_unused_columns: false
+
+  # Reproducibility
+  seed: 42
+  data_seed: 42
+
+data:
+  train_path: "data/train.jsonl"
+  val_path: "data/val.jsonl"
+  test_path: "eval/datasets/test_set.jsonl"
+  prompt_template: "pandas2polars"  # See data/prepare.py for template
+  max_samples: null  # null = use all
+  packing: false  # Clean per-sample training without cross-sample attention leakage
+
+wandb:
+  project: "pandas2polars-finetune"
+  entity: null  # your wandb username
+  tags: ["qwen2.5-coder", "1.5b", "qlora", "code-translation"]
+  notes: "Pandas to Polars code translation fine-tune"
+
+mlflow:
+  experiment_name: "pandas2polars-finetune"
+  tracking_uri: "file:./mlruns"
+
+# Generation config for evaluation
+generation:
+  max_new_tokens: 512
+  temperature: 0.1
+  top_p: 0.95
+  top_k: 50
+  repetition_penalty: 1.1
+  do_sample: true

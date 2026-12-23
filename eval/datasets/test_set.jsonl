@@ -1,0 +1,61 @@
+{"pandas": "df.groupby('category')['value'].sum()", "polars": "df.group_by('category').agg(pl.col('value').sum())", "source": "test", "pattern": "groupby aggregation"}
+{"pandas": "df[df['age'] > 30].sort_values('salary', ascending=False)", "polars": "df.filter(pl.col('age') > 30).sort('salary', descending=True)", "source": "test", "pattern": "filter + sort"}
+{"pandas": "df.merge(other, on='id', how='left')", "polars": "df.join(other, on='id', how='left')", "source": "test", "pattern": "left join"}
+{"pandas": "df.pivot_table(index='date', columns='category', values='sales', aggfunc='mean')", "polars": "df.pivot(values='sales', index='date', columns='category', aggregate_function='mean')", "source": "test", "pattern": "pivot table"}
+{"pandas": "df['new_col'] = df['a'] + df['b']", "polars": "df.with_columns((pl.col('a') + pl.col('b')).alias('new_col'))", "source": "test", "pattern": "column arithmetic"}
+{"pandas": "df.fillna(method='ffill')", "polars": "df.fill_null(strategy='forward')", "source": "test", "pattern": "forward fill"}
+{"pandas": "df.resample('D', on='timestamp').agg({'value': 'mean'})", "polars": "df.group_by_dynamic('timestamp', every='1d').agg(pl.col('value').mean())", "source": "test", "pattern": "time resample"}
+{"pandas": "pd.melt(df, id_vars=['id'], value_vars=['jan', 'feb', 'mar'])", "polars": "df.melt(id_vars=['id'], value_vars=['jan', 'feb', 'mar'])", "source": "test", "pattern": "melt/unpivot"}
+{"pandas": "df.groupby('group')['value'].transform('mean')", "polars": "df.with_columns(pl.col('value').mean().over('group'))", "source": "test", "pattern": "groupby transform"}
+{"pandas": "df.rolling(window=7).mean()", "polars": "df.sort('date').rolling(index_column='date', period='7d').agg(pl.col('value').mean())", "source": "test", "pattern": "rolling window"}
+{"pandas": "df.explode('tags')", "polars": "df.explode('tags')", "source": "test", "pattern": "explode lists"}
+{"pandas": "df.assign(ratio=lambda x: x['a'] / x['b'])", "polars": "df.with_columns((pl.col('a') / pl.col('b')).alias('ratio'))", "source": "test", "pattern": "assign with lambda"}
+{"pandas": "df.query('price > 100 and quantity < 50')", "polars": "df.filter((pl.col('price') > 100) & (pl.col('quantity') < 50))", "source": "test", "pattern": "query string"}
+{"pandas": "df.nlargest(10, 'revenue')", "polars": "df.top_k(10, by='revenue')", "source": "test", "pattern": "top-k rows"}
+{"pandas": "df.drop_duplicates(subset=['user_id'], keep='first')", "polars": "df.unique(subset=['user_id'], keep='first')", "source": "test", "pattern": "drop duplicates"}
+{"pandas": "df['text'].str.contains('error', case=False)", "polars": "pl.col('text').str.contains('(?i)error')", "source": "test", "pattern": "string contains"}
+{"pandas": "df['timestamp'].dt.month", "polars": "pl.col('timestamp').dt.month()", "source": "test", "pattern": "datetime accessor"}
+{"pandas": "df.sample(n=100, random_state=42)", "polars": "df.sample(n=100, seed=42)", "source": "test", "pattern": "random sample"}
+{"pandas": "df.astype({'price': 'float32', 'qty': 'int16'})", "polars": "df.with_columns(pl.col('price').cast(pl.Float32), pl.col('qty').cast(pl.Int16))", "source": "test", "pattern": "type casting"}
+{"pandas": "df['col'].apply(lambda x: x.upper() if isinstance(x, str) else x)", "polars": "df.with_columns(pl.col('col').str.to_uppercase())", "source": "test", "pattern": "string apply"}
+{"pandas": "df.set_index('date').asfreq('H').interpolate()", "polars": "df.sort('date').upsample(time_column='date', every='1h').interpolate()", "source": "test", "pattern": "time upsample + interpolate"}
+{"pandas": "df.groupby('user')['session'].nunique()", "polars": "df.group_by('user').agg(pl.col('session').n_unique())", "source": "test", "pattern": "nunique aggregation"}
+{"pandas": "df.shift(1).fillna(0)", "polars": "df.with_columns(pl.col('*').shift(1).fill_null(0))", "source": "test", "pattern": "shift + fillna"}
+{"pandas": "df.expanding().mean()", "polars": "df.with_columns(pl.col('value').expanding_mean())", "source": "test", "pattern": "expanding mean"}
+{"pandas": "df['col'].map({'a': 1, 'b': 2}).fillna(-1)", "polars": "df.with_columns(pl.col('col').replace({'a': 1, 'b': 2}, default=-1))", "source": "test", "pattern": "map with default"}
+{"pandas": "pd.cut(df['age'], bins=[0, 18, 35, 65, 100], labels=['child', 'young', 'adult', 'senior'])", "polars": "df.with_columns(pl.col('age').cut([0, 18, 35, 65, 100], labels=['child', 'young', 'adult', 'senior']))", "source": "test", "pattern": "binning/cut"}
+{"pandas": "df.groupby('g').apply(lambda x: x.nlargest(2, 'val')).reset_index(drop=True)", "polars": "df.sort(['g', 'val'], descending=[False, True]).group_by('g').head(2)", "source": "test", "pattern": "groupby top-k"}
+{"pandas": "df.corr()", "polars": "df.select(pl.all().corr())", "source": "test", "pattern": "correlation matrix"}
+{"pandas": "df['date'].diff().dt.days", "polars": "pl.col('date').diff().dt.total_days()", "source": "test", "pattern": "date diff"}
+{"pandas": "df.where(df['cond'], df['a'], df['b'])", "polars": "df.with_columns(pl.when(pl.col('cond')).then(pl.col('a')).otherwise(pl.col('b')))", "source": "test", "pattern": "where/conditional"}
+{"pandas": "df.groupby('key').agg({'v1': 'sum', 'v2': 'mean', 'v3': 'max'})", "polars": "df.group_by('key').agg(pl.col('v1').sum(), pl.col('v2').mean(), pl.col('v3').max())", "source": "test", "pattern": "multi-agg"}
+{"pandas": "df.stack().reset_index()", "polars": "df.melt().drop_nulls()", "source": "test", "pattern": "stack"}
+{"pandas": "df.unstack()", "polars": "df.pivot(values='value', index='index', columns='column')", "source": "test", "pattern": "unstack"}
+{"pandas": "df.rank(method='dense')", "polars": "df.with_columns(pl.all().rank(method='dense'))", "source": "test", "pattern": "rank"}
+{"pandas": "df.ewm(span=5).mean()", "polars": "df.with_columns(pl.col('value').ewm_mean(alpha=2/6))", "source": "test", "pattern": "ewm mean"}
+{"pandas": "df.pipe(lambda x: x[x['col'] > 0])", "polars": "df.filter(pl.col('col') > 0)", "source": "test", "pattern": "pipe filter"}
+{"pandas": "df.assign(**{f'lag_{i}': df['val'].shift(i) for i in range(1, 4)})", "polars": "df.with_columns([pl.col('val').shift(i).alias(f'lag_{i}') for i in range(1, 4)])", "source": "test", "pattern": "multiple lags"}
+{"pandas": "df.groupby('g').cumsum()", "polars": "df.with_columns(pl.col('value').cum_sum().over('g'))", "source": "test", "pattern": "groupby cumsum"}
+{"pandas": "df['col'].str.extract(r'(\\d+)').astype(int)", "polars": "df.with_columns(pl.col('col').str.extract(r'(\\d+)').cast(pl.Int64))", "source": "test", "pattern": "regex extract"}
+{"pandas": "df.melt(id_vars='id', var_name='metric', value_name='score')", "polars": "df.melt(id_vars='id', variable_name='metric', value_name='score')", "source": "test", "pattern": "melt with names"}
+{"pandas": "df.query('a > b and c < d')", "polars": "df.filter((pl.col('a') > pl.col('b')) & (pl.col('c') < pl.col('d')))", "source": "test", "pattern": "cross-column query"}
+{"pandas": "df.groupby('g')['v'].apply(lambda x: x.iloc[-1] - x.iloc[0])", "polars": "df.group_by('g').agg((pl.col('v').last() - pl.col('v').first()).alias('range'))", "source": "test", "pattern": "groupby range"}
+{"pandas": "pd.get_dummies(df['cat'], prefix='cat')", "polars": "df.to_dummies(columns=['cat'])", "source": "test", "pattern": "one-hot encoding"}
+{"pandas": "df['text'].str.split(',').explode()", "polars": "df.with_columns(pl.col('text').str.split(',')).explode('text')", "source": "test", "pattern": "split + explode"}
+{"pandas": "df.interpolate(method='time')", "polars": "df.sort('date').with_columns(pl.all().interpolate())", "source": "test", "pattern": "time interpolate"}
+{"pandas": "df.groupby('g').filter(lambda x: len(x) > 5)", "polars": "df.filter(pl.col('g').count().over('g') > 5)", "source": "test", "pattern": "groupby filter size"}
+{"pandas": "df.rolling('7D', on='date').apply(lambda x: x.max() - x.min())", "polars": "df.sort('date').rolling(index_column='date', period='7d').agg((pl.col('value').max() - pl.col('value').min()).alias('range'))", "source": "test", "pattern": "rolling apply"}
+{"pandas": "df.assign(zscore=lambda x: (x['val'] - x['val'].mean()) / x['val'].std())", "polars": "df.with_columns(((pl.col('val') - pl.col('val').mean()) / pl.col('val').std()).alias('zscore'))", "source": "test", "pattern": "z-score"}
+{"pandas": "df['col'].value_counts(normalize=True)", "polars": "df.group_by('col').len().with_columns((pl.col('len') / pl.col('len').sum()).alias('proportion'))", "source": "test", "pattern": "value counts normalized"}
+{"pandas": "df.set_index(['a', 'b']).loc[('x', 'y')]", "polars": "df.filter((pl.col('a') == 'x') & (pl.col('b') == 'y'))", "source": "test", "pattern": "multi-index lookup"}
+{"pandas": "df.groupby('g').head(3)", "polars": "df.sort('g').group_by('g').head(3)", "source": "test", "pattern": "groupby head"}
+{"pandas": "df['col'].astype('category').cat.codes", "polars": "df.with_columns(pl.col('col').to_physical())", "source": "test", "pattern": "category codes"}
+{"pandas": "df.expanding().apply(lambda x: x.iloc[-1] / x.iloc[0] - 1)", "polars": "df.with_columns((pl.col('value') / pl.col('value').first() - 1).alias('pct_change_from_first'))", "source": "test", "pattern": "expanding pct change"}
+{"pandas": "pd.concat([df1, df2], axis=1)", "polars": "pl.concat([df1, df2], how='horizontal')", "source": "test", "pattern": "concat horizontal"}
+{"pandas": "df.groupby('g').agg(list)", "polars": "df.group_by('g').agg(pl.all().implode())", "source": "test", "pattern": "groupby to list"}
+{"pandas": "df['date'].dt.to_period('M')", "polars": "pl.col('date').dt.truncate('1mo')", "source": "test", "pattern": "to period/month"}
+{"pandas": "df.where(df['a'] > 0, np.log(df['a']), 0)", "polars": "df.with_columns(pl.when(pl.col('a') > 0).then(pl.col('a').log()).otherwise(0))", "source": "test", "pattern": "conditional log"}
+{"pandas": "df.groupby('g').apply(lambda x: x.sample(2))", "polars": "df.group_by('g').map_groups(lambda g: g.sample(2, seed=42))", "source": "test", "pattern": "groupby sample"}
+{"pandas": "df['col'].replace({'old': 'new'}, regex=True)", "polars": "df.with_columns(pl.col('col').str.replace_all('old', 'new'))", "source": "test", "pattern": "regex replace"}
+{"pandas": "df.rolling(3).apply(lambda x: np.prod(x))", "polars": "df.sort('date').rolling(index_column='date', period='3d').agg(pl.col('value').product())", "source": "test", "pattern": "rolling product"}
+{"pandas": "df.groupby('g').cumcount()", "polars": "df.with_columns(pl.int_range(pl.len()).over('g').alias('cumcount'))", "source": "test", "pattern": "groupby cumcount"}

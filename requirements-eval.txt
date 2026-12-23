@@ -1,0 +1,20 @@
+# Evaluation dependencies
+-r requirements.txt
+
+# Metrics
+# codebleu @ git+https://github.com/microsoft/CodeBERT.git#subdirectory=CodeBLEU
+codebleu>=0.6.0  # Use the standard package instead
+
+# LLM judge
+openai>=1.30.0  # For GPT-4o judge
+# Or use local: ollama>=0.2.0
+
+# Model loading for eval
+transformers>=4.41.0
+torch>=2.3.0
+accelerate>=0.30.0
+peft>=0.11.0
+
+# Reporting
+jinja2>=3.1.0
+matplotlib>=3.8.0
