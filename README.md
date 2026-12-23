@@ -2,10 +2,6 @@
 
 **Fine-tuned Qwen2.5-Coder-1.5B on 3,000 code translation pairs using LoRA (Unsloth). Deployed quantized GGUF model with vLLM on Hugging Face Spaces. Built evaluation suite measuring CodeBLEU, exact match, and semantic correctness.**
 
-## Quick Links
-- 🤗 **Model Hub**: [huggingface.co/your-username/pandas2polars-qwen1.5b](https://huggingface.co/your-username/pandas2polars-qwen1.5b)
-- 🎮 **Live Demo**: [huggingface.co/spaces/your-username/pandas2polars-demo](https://huggingface.co/spaces/your-username/pandas2polars-demo)
-- 📊 **Evaluation Report**: [eval/results.md](eval/results.md)
 
 ## Architecture
 
